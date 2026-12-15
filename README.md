@@ -1,1 +1,37 @@
-# vdm10-homekit
+# VDM10 HomeKit Videotürklingel (Home Assistant)
+
+Stellt eine Hikvision-**VDM10**-Türstation, die über die Hik-Connect-Integration von Tomas Bedrich in Home Assistant läuft,
+als **native HomeKit-Videotürklingel** in Apple Home bereit:
+
+* Kopplung per HomeKit-**QR-Code**, eigenes Zubehör (kein Bridge)
+* Livebild (H.264), Snapshot, Klingelereignisse und Benachrichtigungen
+* Ton von der Türstation, Mikrofon/Sprechen-Button von iPhone/iPad/Mac (Opus ↔ G.711)
+* ein gemeinsamer Sprechkanal – mehrere Apple-Geräte konkurrieren nicht um die Hik-Connect-Sprechsitzung
+* das bloße Öffnen der Live-Ansicht beantwortet **keinen** Anruf
+
+Die Hik-Connect-Integration wird **nicht verändert**; diese Integration verwendet nur ihre Kamera-Entität.
+
+> **Status:** Alle Kernpfade sind automatisiert gegen echtes HAP-python 5.2.0, pylibsrtp 1.1.0 und ffmpeg getestet.
+> Der Betrieb in einem laufenden Home Assistant sowie alles an der Türstation und in Apple Home ist **noch nicht** getestet –
+> siehe [Funktionstest](docs/FUNKTIONSTEST.md).
+
+* [Installation und Migration](docs/INSTALLATION.md)
+* [Funktionstest an der Hardware](docs/FUNKTIONSTEST.md)
+* [Fehleranalyse (SRTP, Ton, 1003) und Architektur](docs/ANALYSE.md)
+* [Verwendete Projekte](NOTICE.md) · Lizenz MIT
+
+## Einschränkungen
+
+* Ton der Türstation ist nur **während einer Hik-Connect-Sprechsitzung** verfügbar (Eigenschaft der Hik-Connect-Integration).
+* HomeKit Secure Video: nicht implementiert. Apple-TV-Benachrichtigungen: nicht verifiziert.
+* Nur Opus (kein AAC-ELD). Nur Geräte mit Voll-Duplex-Sprechen (`support_talk == 1`, wie die VDM10) erhalten den Sprechen-Button.
+* Der Snapshot unterliegt der 60-Sekunden-Begrenzung der Hik-Connect-Integration.
+* Verwendet die internen Mitglieder `talk()`, `audio_listeners`, `supports_talk` der Hik-Connect-Integration 3.5.x; bei anderen Versionen startet die Integration mit klarer Fehlermeldung.
+
+## Entwicklung
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install "HAP-python==5.2.0" pylibsrtp homekit-audio-proxy==1.2.1 pytest pytest-asyncio imageio-ffmpeg
+pytest
+```

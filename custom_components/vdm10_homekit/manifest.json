@@ -1,0 +1,32 @@
+{
+  "domain": "vdm10_homekit",
+  "name": "VDM10 HomeKit Videotürklingel",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [
+    "camera",
+    "ffmpeg",
+    "http",
+    "network",
+    "persistent_notification",
+    "zeroconf"
+  ],
+  "after_dependencies": [
+    "hikconnect",
+    "event"
+  ],
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "loggers": [
+    "custom_components.vdm10_homekit",
+    "pyhap"
+  ],
+  "requirements": [
+    "HAP-python>=5.2.0,<7",
+    "homekit-audio-proxy>=1.2.1",
+    "pylibsrtp>=1.1.0",
+    "PyQRCode==1.2.1",
+    "base36==0.1.1"
+  ],
+  "version": "1.0.0"
+}
