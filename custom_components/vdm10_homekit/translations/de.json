@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "VDM10 als HomeKit-Videotürklingel",
+        "description": "Wähle die Kamera der Hik-Connect-Integration. Die Türstation wird danach als eigenes HomeKit-Zubehör in Apple Home angeboten.",
+        "data": {
+          "name": "Name in Apple Home",
+          "camera_entity": "Hik-Connect-Kamera",
+          "doorbell_entity": "Klingel-Ereignis (optional)",
+          "port": "HomeKit-Port"
+        },
+        "data_description": {
+          "camera_entity": "z. B. camera.aussen_outdoor_station",
+          "doorbell_entity": "event.…_ring der Hik-Connect-Integration; löst die Klingelbenachrichtigung aus",
+          "port": "Muss pro HomeKit-Zubehör eindeutig sein"
+        }
+      }
+    },
+    "error": {
+      "not_hikconnect": "Diese Entität stammt nicht aus der Hik-Connect-Integration.",
+      "port_in_use": "Dieser Port wird bereits von einem anderen Eintrag verwendet."
+    },
+    "abort": {
+      "already_configured": "Diese Kamera ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "data": {
+          "doorbell_entity": "Klingel-Ereignis",
+          "video_mode": "Videomodus",
+          "max_width": "Maximale Breite",
+          "max_height": "Maximale Höhe",
+          "max_fps": "Maximale Bildrate",
+          "stream_address": "Stream-Adresse (leer = automatisch)",
+          "talk_gate": "Sprechsitzung öffnen",
+          "talk_threshold": "Sprach-Schwelle (Effektivwert)"
+        },
+        "data_description": {
+          "video_mode": "copy: H.264 der Türstation unverändert (empfohlen, geringste Last). transcode: neu kodieren.",
+          "talk_gate": "voice: erst bei erkannter Sprache. always: sobald Apple Home Mikrofonpakete sendet."
+        }
+      }
+    }
+  },
+  "selector": {
+    "video_mode": {
+      "options": {
+        "copy": "Durchreichen (copy)",
+        "transcode": "Neu kodieren (transcode)"
+      }
+    },
+    "talk_gate": {
+      "options": {
+        "voice": "Erst bei Sprache (empfohlen)",
+        "always": "Sofort bei Mikrofonpaketen"
+      }
+    }
+  }
+}

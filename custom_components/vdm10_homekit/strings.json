@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "VDM10 as HomeKit video doorbell",
+        "description": "Select the camera of the Hik-Connect integration. The door station is then offered as its own HomeKit accessory in Apple Home.",
+        "data": {
+          "name": "Name in Apple Home",
+          "camera_entity": "Hik-Connect camera",
+          "doorbell_entity": "Doorbell event (optional)",
+          "port": "HomeKit port"
+        },
+        "data_description": {
+          "camera_entity": "e.g. camera.aussen_outdoor_station",
+          "doorbell_entity": "event.…_ring of the Hik-Connect integration; triggers the doorbell notification",
+          "port": "Must be unique per HomeKit accessory"
+        }
+      }
+    },
+    "error": {
+      "not_hikconnect": "This entity does not belong to the Hik-Connect integration.",
+      "port_in_use": "This port is already used by another entry."
+    },
+    "abort": {
+      "already_configured": "This camera is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "doorbell_entity": "Doorbell event",
+          "video_mode": "Video mode",
+          "max_width": "Maximum width",
+          "max_height": "Maximum height",
+          "max_fps": "Maximum frame rate",
+          "stream_address": "Stream address (empty = automatic)",
+          "talk_gate": "Open talk session",
+          "talk_threshold": "Voice threshold (RMS)"
+        },
+        "data_description": {
+          "video_mode": "copy: pass the door station's H.264 through (recommended, lowest load). transcode: re-encode.",
+          "talk_gate": "voice: only once speech is detected. always: as soon as Apple Home sends microphone packets."
+        }
+      }
+    }
+  },
+  "selector": {
+    "video_mode": {
+      "options": {
+        "copy": "Pass through (copy)",
+        "transcode": "Re-encode (transcode)"
+      }
+    },
+    "talk_gate": {
+      "options": {
+        "voice": "Only on speech (recommended)",
+        "always": "Immediately on microphone packets"
+      }
+    }
+  }
+}
