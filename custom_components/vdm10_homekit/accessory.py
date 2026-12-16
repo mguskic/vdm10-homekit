@@ -69,6 +69,7 @@ class LiveSession:
     decoder: OpusToPcmuDecoder | None = None
     listener: Callable[[bytes], None] | None = None
     closed: bool = False
+    starting: bool = True
     tasks: set[asyncio.Task[None]] = field(default_factory=set)
 
 
@@ -190,6 +191,10 @@ class Vdm10Camera(Camera):
             return False
 
         live = LiveSession(session_id=session_id)
+        # Früh registrieren: endet das Video schon während des Starts (z. B. Quelle nicht erreichbar),
+        # muss _on_video_exit die Sitzung finden und darf das Ende nicht verlieren.
+        session_info[SESSION_KEY] = live
+        self._live[session_id] = live
         try:
             live.video = VideoStream(
                 self._backend.ffmpeg_binary, source, stream_config,
@@ -210,10 +215,21 @@ class Vdm10Camera(Camera):
         except Exception:
             _LOGGER.exception("[%s] Live-Sitzung konnte nicht gestartet werden", session_id)
             await self._close_live(live)
+            self._forget_live(session_info, live)
             return False
-        session_info[SESSION_KEY] = live
-        self._live[session_id] = live
+        live.starting = False
+        if live.closed:  # das Video ist schon während des Starts beendet worden
+            _LOGGER.debug("[%s] Video endete beim Start, Sitzung wird nicht geöffnet", session_id)
+            # Audio-Prozesse, die nach dem ersten Schließen noch gestartet wurden, ebenfalls beenden
+            live.closed = False
+            await self._close_live(live)
+            self._forget_live(session_info, live)
+            return False
         return True
+
+    def _forget_live(self, session_info: dict[str, Any], live: LiveSession) -> None:
+        self._live.pop(live.session_id, None)
+        session_info.pop(SESSION_KEY, None)
 
     async def _start_audio_out(self, live: LiveSession, stream_config: dict[str, Any]) -> None:
         proxy = self._backend.audio_proxy_factory(
@@ -248,12 +264,42 @@ class Vdm10Camera(Camera):
         if live is None or self._shutdown:
             return
         await self._close_live(live)
-        self._live.pop(live.session_id, None)
-        session_info.pop(SESSION_KEY, None)
+        if live.starting:
+            # start_stream läuft noch und meldet HAP-python das Scheitern selbst
+            return
+        self._forget_live(session_info, live)
+        await self._async_close_hap_session(session_info)
         if "stream_idx" in session_info:
             self.set_streaming_available(session_info["stream_idx"])
 
+    async def _async_stop_receiver(self, session_info: dict[str, Any]) -> None:
+        """Beendet den von HAP-python geöffneten Talkback-Empfänger (Thread + UDP-Socket) der Sitzung.
+
+        ``stop()`` des Empfängers wartet auf seinen Thread (bis zu 0,5 s Abfrageintervall) und läuft
+        deshalb im Executor statt den Event-Loop zu blockieren. HAP-python findet danach keinen
+        Empfänger mehr vor und überspringt sein eigenes, blockierendes Beenden.
+        """
+        receiver = session_info.pop("audio_backchannel", None)
+        if receiver is None:
+            return
+        try:
+            await asyncio.get_running_loop().run_in_executor(None, receiver.stop)
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception("Talkback-Empfänger konnte nicht beendet werden")
+
+    async def _async_close_hap_session(self, session_info: dict[str, Any]) -> None:
+        """Räumt eine Sitzung auf, die die Kamera selbst beendet (nicht Apple Home).
+
+        Beendet die Kamera eine Sitzung von sich aus, räumt HAP-python weder den Talkback-Empfänger noch
+        den Sitzungseintrag selbst auf.
+        """
+        await self._async_stop_receiver(session_info)
+        session_id = session_info.get("id")
+        if session_id is not None:
+            self.sessions.pop(session_id, None)
+
     async def stop_stream(self, session_info: dict[str, Any]) -> None:
+        await self._async_stop_receiver(session_info)
         live = session_info.pop(SESSION_KEY, None)
         if live is None:
             return
@@ -309,6 +355,9 @@ class Vdm10Camera(Camera):
         for live in list(self._live.values()):
             await self._close_live(live)
         self._live.clear()
+        # Auch Sitzungen ohne laufenden Strom: Talkback-Empfänger (Thread, UDP-Port) nie liegen lassen
+        for session_info in list(self.sessions.values()):
+            await self._async_close_hap_session(session_info)
         await self._router.async_close()
 
 

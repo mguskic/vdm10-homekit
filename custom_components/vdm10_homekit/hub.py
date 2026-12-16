@@ -33,6 +33,7 @@ from .const import (
     CONF_MAX_HEIGHT,
     CONF_MAX_WIDTH,
     CONF_NAME,
+    CONF_PIN,
     CONF_PORT,
     CONF_STREAM_ADDRESS,
     CONF_TALK_GATE,
@@ -130,8 +131,9 @@ class Vdm10Hub:
         uuid = await instance_id.async_get(self.hass)
         name = str(conf.get(CONF_NAME, DEFAULT_NAME))
         loaded = await self.hass.async_add_executor_job(
-            self._setup_driver, backend, name, int(conf.get(CONF_PORT, DEFAULT_PORT)), announce, zc, uuid
-        )
+            self._setup_driver, backend, name, int(conf.get(CONF_PORT, DEFAULT_PORT)), announce, zc, uuid,
+            conf.get(CONF_PIN),
+        )  # fmt: skip
         assert self.driver is not None
         await self.driver.async_start()
         self._started = True
@@ -148,16 +150,26 @@ class Vdm10Hub:
         _LOGGER.info("HomeKit-Videotürklingel '%s' läuft auf Port %s", name, self.driver.state.port)
 
     def _setup_driver(
-        self, backend: CameraBackend, name: str, port: int, announce: list[str], zc: Any, uuid: str
+        self,
+        backend: CameraBackend,
+        name: str,
+        port: int,
+        announce: list[str],
+        zc: Any,
+        uuid: str,
+        pincode: str | None,
     ) -> bool:
         """Läuft im Executor (liest Ressourcen und die Zustandsdatei von der Platte)."""
         persist = self.persist_path
+        os.makedirs(os.path.dirname(persist), exist_ok=True)
         driver = Vdm10Driver(
             self,
             loop=self.hass.loop,
             address=_BIND,
             port=port,
             persist_file=persist,
+            # HAP-python persistiert den Pincode nicht: stabil aus dem Config Entry, sonst ungültiger QR nach Neustart
+            pincode=pincode.encode() if pincode else None,
             advertised_address=announce,
             async_zeroconf_instance=zc,
             zeroconf_server=f"{uuid}-vdm10.local.",

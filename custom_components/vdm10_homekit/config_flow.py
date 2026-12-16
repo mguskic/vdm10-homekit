@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import voluptuous as vol
+from pyhap.util import generate_pincode
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
@@ -18,6 +19,7 @@ from .const import (
     CONF_MAX_HEIGHT,
     CONF_MAX_WIDTH,
     CONF_NAME,
+    CONF_PIN,
     CONF_PORT,
     CONF_STREAM_ADDRESS,
     CONF_TALK_GATE,
@@ -87,7 +89,7 @@ class Vdm10ConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 await self.async_set_unique_id(camera)
                 self._abort_if_unique_id_configured()
-                data = {**user_input, CONF_PORT: port}
+                data = {**user_input, CONF_PORT: port, CONF_PIN: generate_pincode().decode()}
                 if not data.get(CONF_DOORBELL_ENTITY):
                     data.pop(CONF_DOORBELL_ENTITY, None)
                 return self.async_create_entry(title=user_input[CONF_NAME], data=data)

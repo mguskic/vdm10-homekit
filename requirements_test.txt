@@ -1,0 +1,11 @@
+# Testumgebung (Python 3.13/3.14). Die Tests laufen gegen die echten Bibliotheken.
+homeassistant
+pytest-homeassistant-custom-component
+HAP-python==5.2.0
+pylibsrtp==1.1.0
+homekit-audio-proxy>=1.2.1
+PyQRCode==1.2.1
+base36==0.1.1
+hikconnect==3.5.2
+PyTurboJPEG
+ha-ffmpeg
