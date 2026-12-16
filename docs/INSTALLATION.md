@@ -53,6 +53,8 @@ Die Original-Integration `custom_components/hikconnect` bleibt unangetastet.
    „Nicht zertifiziertes Zubehör“ bestätigen.
 5. Sprechen-Button und Mikrofon erscheinen automatisch in der Live-Ansicht.
 
+> **Hinweis zu Version 1.0.0:** Einträge, die mit Version 1.0.0 angelegt wurden, haben noch keinen gespeicherten Pincode. Ihr Kopplungscode ändert sich bei jedem Neustart, solange das Zubehör nicht gekoppelt ist. Gekoppeltes Zubehör ist nicht betroffen. Zum Beheben den Eintrag einmal löschen und neu anlegen (danach in Apple Home neu koppeln).
+
 ## Optionen (Einstellungen → Integration → Konfigurieren)
 
 | Option | Bedeutung |

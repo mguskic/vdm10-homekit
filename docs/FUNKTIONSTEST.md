@@ -17,5 +17,7 @@ Diese Punkte lassen sich **nicht automatisch** prüfen und müssen an Ihrer VDM1
 | 10 | Snapshot (Kachel in Home-App) | Standbild; frisch höchstens einmal je 60 s (Hik-Connect-Begrenzung) | – |
 | 11 | WLAN/Internet der Station unterbrechen und wiederherstellen | Live-Ansicht danach wieder startbar, ohne Neustart von Home Assistant | Log senden |
 | 12 | Integration neu laden | Keine hängenden ffmpeg-Prozesse (`ps aux \| grep ffmpeg`), Kopplung bleibt | – |
+| 13 | Live-Ansicht öffnen, Besucher spricht (Sprechsitzung läuft) | Ton der Türstation innerhalb ca. 1 s hörbar (die Ton-Anlaufzeit liegt im Test bei 0,06 s) | Log `Audio-Ausgabe beendet` mitschicken |
+| 14 | Zubehör vor der Kopplung: HA neu starten, **dann** den QR-Code scannen | Der zuvor angezeigte Code bleibt gültig (nur für neu eingerichtete Einträge) | Eintrag neu anlegen |
 
 Mitschicken bei Problemen: Log-Auszug (Debug) vom Test, Uhrzeit, iOS-Version, welches Gerät gesprochen hat.

@@ -107,3 +107,47 @@ Apple Home ──HAP──> Vdm10Driver / Vdm10Camera (HAP-python, eigener Port,
 * **Benachrichtigungen auf Apple TV:** Klingelereignisse gehen über das HomeKit-Zubehör (Service *Doorbell*) an den
   Home Hub. Ob Apple TV/HomePod den Hub-Weg nutzen und Benachrichtigungen anzeigen, hängt von Apple ab und ist
   im `FUNKTIONSTEST.md` als Hardwaretest aufgeführt – nicht automatisiert verifizierbar.
+
+
+## 7. Qualitätssicherung: was geprüft wurde und was dabei gefunden wurde
+
+Automatisierte Tests liegen in `tests/` (`pytest`, siehe `tests/README.md`). Sie laufen gegen die **echten**
+Bibliotheken: HAP-python 5.2.0, pylibsrtp 1.1.0, `homekit-audio-proxy` 1.2.1, ffmpeg/libopus, Home Assistant
+(Test-Instanz) und die **unveränderte** Hik-Connect-Integration 3.5.2 (`HikConnectCamera` aus dem Tag `3.5.2`).
+
+**Testumgebung weicht von Ihrer ab:** Python 3.13 und Home Assistant 2026.2.3 (2026.12.2 war in der Testumgebung
+nicht installierbar). Bestandene Tests belegen daher die Logik und die Schnittstellen, **nicht** das Verhalten in
+Home Assistant 2026.12.2 / Python 3.14 auf Ihrem System.
+
+Bei der Prüfung gefundene und behobene Fehler der ersten Fassung (alle durch einen fehlschlagenden Test belegt):
+
+| # | Fund | Auswirkung | Behebung |
+|---|---|---|---|
+| 1 | ffmpeg analysierte den Geräteton-Eingang ~2 s (gemessen: erstes Paket nach 2,02 s) | Ton der Türstation kam ~2 s verspätet | `-probesize 32 -analyzeduration 0`; erstes Paket jetzt nach 0,06 s |
+| 2 | Endete das Video während des Starts (z. B. Quelle nicht erreichbar), ging das Ende verloren | Zombie-Sitzung ohne Bild, Audioprozesse liefen weiter | Sitzung wird früh registriert, Ende beim Start wird behandelt |
+| 3 | Beendet die Kamera eine Sitzung selbst oder wird entladen, blieb der Talkback-Empfänger von HAP-python (Thread + UDP-Port) bestehen | Leck je Reload/Abbruch | Empfänger wird immer beendet (im Executor, blockiert den Event-Loop nicht) |
+| 4 | HAP-python speichert den Pincode nicht | Nach jedem Neustart/Reload ein neuer Code, zuvor gescannter QR ungültig | Pincode wird beim Einrichten im Eintrag gespeichert (neue Einträge) |
+| 5 | Der Log-Filter stufte *jede* `authentication failure`-Meldung herunter | Ein echter Schlüsselfehler wäre unsichtbar geblieben | Nur seltene Meldungen (RTCP-Takt ~5 s) werden herabgestuft, Häufungen bleiben sichtbar |
+
+Nachgewiesen (automatisiert):
+
+* G.711-Tabelle identisch mit ffmpegs Dekoder; Opus-Dauer aus dem TOC-Byte stimmt mit libopus überein (10/20/40/60 ms,
+  16/24 kHz).
+* HomeKit-Mikrofon: echter Opus-Sinuston (16 und 24 kHz) → SRTP → HAP-python → Dekoder → 160-Byte-PCMU-Blöcke an
+  `talk()`; Frequenz und Pegel stimmen (keine Stille, keine künstlichen Pakete). Bursts, ffmpeg-Absturz und Neustart,
+  Latenz des Dekoders < 250 ms.
+* Stille und reines Rauschen öffnen **nie** eine Hik-Connect-Sprechsitzung; das Öffnen der Live-Ansicht ruft weder
+  `talk()` noch `answer_call()` noch `get_call_status()` auf (gegen die echte `HikConnectCamera`).
+* Gerätton: PCMU-Ton → Opus → SRTP; RTP-Zeitstempel laufen auf der ausgehandelten Taktrate (24 kHz: 480 Ticks je 20 ms),
+  Ton und Video werden vom Test-Controller erfolgreich entschlüsselt.
+* SRTP/SRTCP: ein gültiger SRTCP-Report erzeugt exakt die Fehlermeldung aus Ihrem Log, Sprachpakete kommen trotzdem an;
+  Pakete mit falschem Schlüssel, Klartext, fremder Quelladresse oder Replay werden **nie** zugestellt.
+* Zwei gleichzeitige Apple-Geräte: genau eines wird gehört, keine Vermischung, eine Hik-Sprechsitzung.
+* Setup, Reload, Unload, Löschen, Kopplungs-QR (nur mit Geheimnis abrufbar), Klingel (unavailable → Zeitstempel ist
+  kein Klingeln), Konfigurations- und Optionsdialog, inkompatible/fehlende Kamera (Wiederholung statt Absturz),
+  keine hängenden ffmpeg-Prozesse oder Threads nach Sitzungsende/Unload.
+* `mypy --disallow-untyped-defs` ohne Befund; `custom_components/hikconnect` bleibt unverändert (Tag 3.5.2).
+
+**Nicht** automatisiert prüfbar (siehe `FUNKTIONSTEST.md`): echter Apple-Controller (Apple-Verhalten wird mit einem
+Simulator nachgebildet, der HAP-pythons eigene Schlüsselverwaltung verwendet), VDM10-Hardware und -Cloud, Fehler 1003,
+Home Assistant 2026.12.2 / Python 3.14, Apple TV/HomePod-Benachrichtigungen.

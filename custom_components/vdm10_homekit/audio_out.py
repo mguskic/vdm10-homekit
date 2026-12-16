@@ -63,6 +63,8 @@ def build_args(
     return [
         "-hide_banner", "-nostats", "-loglevel", "warning",
         "-fflags", "+nobuffer", "-flags", "low_delay",
+        # Rohes G.711 mit bekannten Parametern: keine Eingangsanalyse (kostet sonst ~2 s Anlaufzeit)
+        "-probesize", "32", "-analyzeduration", "0",
         "-f", "mulaw", "-ar", str(DEVICE_SAMPLE_RATE), "-ac", "1", "-i", "pipe:0",
         "-vn", "-c:a", "libopus", "-application", "lowdelay",
         "-ac", "1", "-ar", str(sample_rate_khz * 1000),

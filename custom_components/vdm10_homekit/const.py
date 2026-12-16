@@ -8,6 +8,7 @@ DOMAIN = "vdm10_homekit"
 CONF_CAMERA_ENTITY = "camera_entity"
 CONF_DOORBELL_ENTITY = "doorbell_entity"
 CONF_NAME = "name"
+CONF_PIN = "pincode"  # Kopplungscode, von HAP-python nicht persistiert
 CONF_PORT = "port"
 CONF_VIDEO_MODE = "video_mode"
 CONF_MAX_WIDTH = "max_width"

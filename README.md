@@ -11,8 +11,9 @@ als **native HomeKit-Videotürklingel** in Apple Home bereit:
 
 Die Hik-Connect-Integration wird **nicht verändert**; diese Integration verwendet nur ihre Kamera-Entität.
 
-> **Status:** Alle Kernpfade sind automatisiert gegen echtes HAP-python 5.2.0, pylibsrtp 1.1.0 und ffmpeg getestet.
-> Der Betrieb in einem laufenden Home Assistant sowie alles an der Türstation und in Apple Home ist **noch nicht** getestet –
+> **Status (Version 1.1.0):** 65 automatisierte Tests bestehen gegen echtes HAP-python 5.2.0, pylibsrtp 1.1.0, ffmpeg und die
+> unveränderte Hik-Connect-Integration 3.5.2 (Testumgebung: Home Assistant 2026.2.3, Python 3.13). **Noch nicht getestet**
+> sind Home Assistant 2026.12.2 / Python 3.14, die VDM10-Hardware und echte Apple-Geräte –
 > siehe [Funktionstest](docs/FUNKTIONSTEST.md).
 
 * [Installation und Migration](docs/INSTALLATION.md)
