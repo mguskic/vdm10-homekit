@@ -17,17 +17,18 @@ import collections
 import logging
 import time
 from collections.abc import Callable
-from importlib.metadata import PackageNotFoundError, version
 
 _TALKBACK_LOGGER = "pyhap.camera_talkback"
 _MESSAGE = "Failed to process incoming talkback audio packet"
 
 
 def hap_python_version() -> str | None:
+    """Version von HAP-python ohne Dateizugriff (läuft im Event-Loop, importlib.metadata liest Dateien)."""
     try:
-        return version("HAP-python")
-    except PackageNotFoundError:
+        from pyhap.const import __version__
+    except ImportError:
         return None
+    return str(__version__)
 
 
 def hap_python_has_srtcp_fix(installed: str | None = None) -> bool:

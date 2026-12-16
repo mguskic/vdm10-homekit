@@ -205,6 +205,13 @@ class TalkRouter:
         if self._owner is session:
             self._release_owner("Sitzung beendet")
             self._queue.clear()
+            if self.stats.opens == 0 and self.stats.chunks_in:
+                _LOGGER.debug(
+                    "%s: Mikrofon-Pakete empfangen (%d), aber nie Sprache erkannt: Spitzenpegel %.0f, "
+                    "Schwelle %.0f, laute Blöcke %d",
+                    self._label, self.stats.chunks_in, self.stats.peak_rms, self._threshold,
+                    self.stats.voiced_chunks,
+                )  # fmt: skip
 
     async def async_close(self) -> None:
         """Beendet den Pacer. Danach werden keine Blöcke mehr angenommen."""

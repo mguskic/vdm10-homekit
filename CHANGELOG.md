@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.1
+* Behoben: Die Versionsprüfung von HAP-python las beim Start Dateien im Event-Loop (Warnung von Home Assistant, im Log einer echten Installation gefunden).
+* Diagnose: Wird ein Mikrofon-Strom ohne erkannte Sprache beendet, loggt die Integration Spitzenpegel und Schwelle.
+
 ## 1.1.0
 * Tests hinzugefügt (65), gegen echte Bibliotheken und die unveränderte Hik-Connect-Integration 3.5.2.
 * Ton der Türstation: ffmpeg-Anlaufzeit von ~2 s auf ~0,06 s verringert.
