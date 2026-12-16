@@ -190,3 +190,14 @@ def test_version_detection() -> None:
     assert compat.hap_python_has_srtcp_fix("6.1.2")
     assert not compat.hap_python_has_srtcp_fix("5.2.0")
     assert not compat.hap_python_has_srtcp_fix("garbage")
+
+
+def test_version_lookup_does_no_file_io(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Regression: importlib.metadata las im Event-Loop Dateien (Warnung von Home Assistant im Log)."""
+    import importlib.metadata
+
+    def boom(*_a: object, **_k: object) -> str:
+        raise AssertionError("Dateizugriff bei der Versionsprüfung")
+
+    monkeypatch.setattr(importlib.metadata, "version", boom)
+    assert compat.hap_python_version() == "5.2.0"
